@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WK Store — لوحة الإدارة</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div id="bodyBg" style="position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 50% 60% at 10% 5%,rgba(124,109,250,.15) 0%,transparent 55%),radial-gradient(ellipse 40% 50% at 90% 90%,rgba(0,212,255,.1) 0%,transparent 55%)"></div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div class="admin-login" id="loginPage">
+  <div class="al-card fade-in">
+    <div class="al-logo">
+      <div class="al-icon">🔐</div>
+      <h1>لوحة <span>الإدارة</span></h1>
+      <p>WK Store Control Panel</p>
+    </div>
+    <form class="al-form" onsubmit="doAdminLogin(event)">
+      <div class="form-group">
+        <label>📧 البريد الإلكتروني</label>
+        <input class="form-input" type="email" id="adminEmail" value="admin@wk.store" required>
+      </div>
+      <div class="form-group">
+        <label>🔒 كلمة المرور</label>
+        <input class="form-input" type="password" id="adminPass" placeholder="••••••••" required>
+      </div>
+      <div id="adminLoginErr" style="color:var(--danger);font-size:13px;font-weight:600;display:none"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:15px;font-size:16px;margin-top:4px">
+        <i class="fa-solid fa-shield-halved"></i> دخول الإدارة
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text3)">كلمة المرور الافتراضية: admin123</p>
+  </div>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ══ -->
+<div class="admin-app" id="adminDashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-logo">
+      <h2>🛍️ WK <span>Admin</span></h2>
+      <p id="sb-adminName">المسؤول</p>
+    </div>
+    <nav>
+      <button class="nav-item active" onclick="showSection('orders')">
+        <i class="fa-solid fa-box"></i> الطلبات
+        <span class="nav-badge" id="newOrdersBadge">0</span>
+      </button>
+      <button class="nav-item" onclick="showSection('products')">
+        <i class="fa-solid fa-tags"></i> المنتجات
+      </button>
+      <button class="nav-item" onclick="showSection('categories')">
+        <i class="fa-solid fa-grid-2"></i> الفئات
+      </button>
+      <button class="nav-item" onclick="showSection('messages')">
+        <i class="fa-solid fa-envelope"></i> الرسائل
+        <span class="nav-badge" id="newMsgBadge">0</span>
+      </button>
+      <button class="nav-item" onclick="showSection('customers')">
+        <i class="fa-solid fa-users"></i> العملاء
+      </button>
+      <button class="nav-item" onclick="showSection('settings')">
+        <i class="fa-solid fa-gear"></i> الإعدادات
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn btn-ghost" onclick="adminLogout()" style="width:100%;font-size:13px;padding:10px">
+        <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn btn-ghost" onclick="history.back()" style="width:40px;height:40px;padding:0;border-radius:50%;flex-shrink:0" title="رجوع">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button class="btn btn-ghost" onclick="showSection('orders')" style="width:40px;height:40px;padding:0;border-radius:50%;flex-shrink:0" title="الرئيسية">
+          <i class="fa-solid fa-house"></i>
+        </button>
+        <div class="topbar-title" id="topbarTitle">الطلبات</div>
+      </div>
+      <div class="topbar-actions">
+        <a href="../kw.customer/store.html" class="btn btn-ghost" style="font-size:13px;padding:9px 18px" target="_blank">
+          <i class="fa-solid fa-store"></i> <span class="hide-sm">عرض المتجر</span>
+        </a>
+        <div id="topbarNotif" style="position:relative">
+          <button class="btn btn-ghost" style="width:40px;height:40px;padding:0;border-radius:50%">
+            <i class="fa-solid fa-bell"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ─── ORDERS SECTION ─── -->
+      <div class="admin-section active" id="sec-orders">
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+        <!-- Order Detail Panel -->
+        <div class="order-detail" id="orderDetail">
+          <div class="od-header">
+            <button class="btn btn-ghost" onclick="closeOrderDetail()" style="padding:9px 16px;font-size:13px">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <div class="od-id" id="odId"></div>
+            <span id="odStatus"></span>
+          </div>
+          <div class="od-info-grid" id="odInfoGrid"></div>
+          <div class="table-wrap" style="margin-bottom:16px">
+            <table><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th></tr></thead>
+            <tbody id="odItems"></tbody></table>
+          </div>
+          <div class="delivery-form">
+            <h4><i class="fa-solid fa-truck-fast"></i> تحديث حالة الطلب</h4>
+            <div class="form-grid" style="margin-bottom:14px">
+              <div class="form-group">
+                <label>حالة الطلب</label>
+                <select class="form-input" id="odStatusSel">
+                  <option value="pending">⏳ قيد الانتظار</option>
+                  <option value="preparing">📦 جاري التجهيز</option>
+                  <option value="shipped">🚚 في الطريق</option>
+                  <option value="delivered">✅ تم التسليم</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>📅 تاريخ التوصيل</label>
+                <input class="form-input" type="date" id="odDate" onchange="updateDeliveryPreview()">
+              </div>
+              <div class="form-group">
+                <label>🕐 وقت التوصيل</label>
+                <input class="form-input" type="time" id="odTime" onchange="updateDeliveryPreview()">
+              </div>
+              <div class="form-group">
+                <label>معاينة موعد التوصيل</label>
+                <div id="deliveryPreview" style="padding:12px 16px;background:rgba(124,109,250,.12);border:1px solid rgba(124,109,250,.3);border-radius:var(--r-md);font-size:14px;font-weight:700;color:var(--primary);min-height:46px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+                  سيظهر هنا بعد اختيار التاريخ والوقت
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="updateOrderStatus()">
+                <i class="fa-solid fa-floppy-disk"></i> حفظ التحديث
+              </button>
+              <button class="btn btn-ghost" onclick="sendWhatsAppUpdate()" style="font-size:13px">
+                <i class="fa-brands fa-whatsapp" style="color:#25D366"></i> إشعار العميل
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="table-wrap" id="ordersTableWrap">
+          <div class="table-head">
+            <h3>📦 جميع الطلبات</h3>
+            <div style="display:flex;gap:8px">
+              <select class="form-input" id="orderFilter" onchange="renderOrders()" style="padding:8px 12px;width:auto;font-size:13px">
+                <option value="all">الكل</option>
+                <option value="pending">قيد الانتظار</option>
+                <option value="preparing">جاري التجهيز</option>
+                <option value="shipped">في الطريق</option>
+                <option value="delivered">تم التسليم</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr>
+                <th>رقم الطلب</th><th>العميل</th><th>الهاتف</th>
+                <th>المنطقة</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th>
+              </tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PRODUCTS SECTION ─── -->
+      <div class="admin-section" id="sec-products">
+        <!-- Add/Edit Form -->
+        <div class="product-form glass" style="margin-bottom:24px" id="productFormWrap">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+            <h3 style="font-size:18px;font-weight:800" id="productFormTitle">➕ إضافة منتج جديد</h3>
+            <button class="btn btn-ghost" onclick="resetProductForm()" style="font-size:13px;padding:9px 16px">تفريغ</button>
+          </div>
+          <input type="hidden" id="editProductId">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم المنتج</label>
+              <input class="form-input" id="pfName" placeholder="اسم المنتج" required>
+            </div>
+            <div class="form-group">
+              <label>الفئة</label>
+              <select class="form-input" id="pfCat"></select>
+            </div>
+            <div class="form-group">
+              <label>السعر (ر.ع)</label>
+              <input class="form-input" type="number" id="pfPrice" placeholder="0.000" step="0.001" min="0" required>
+            </div>
+            <div class="form-group">
+              <label>المخزون</label>
+              <input class="form-input" type="number" id="pfStock" placeholder="0" min="0" required>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label>الوصف</label>
+            <input class="form-input" id="pfDesc" placeholder="وصف المنتج...">
+          </div>
+          <div class="form-group" style="margin-top:12px">
+            <label>روابط الصور (صورة واحدة لكل سطر، حتى 5 صور)</label>
+            <div class="img-inputs" id="imgInputs">
+              <input class="form-input" placeholder="رابط الصورة الأولى (URL)">
+              <input class="form-input" placeholder="رابط الصورة الثانية (اختياري)">
+              <input class="form-input" placeholder="رابط الصورة الثالثة (اختياري)">
+            </div>
+            <div class="img-preview-row" id="imgPreviews"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600">
+              <input type="checkbox" id="pfFeatured" style="width:18px;height:18px;accent-color:var(--primary)">
+              منتج مميز 🔥
+            </label>
+            <button class="btn btn-primary" onclick="saveProduct()" style="margin-right:auto">
+              <i class="fa-solid fa-floppy-disk"></i> حفظ المنتج
+            </button>
+          </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="table-head" style="background:var(--glass);border:1px solid var(--gb);border-radius:var(--r-lg) var(--r-lg) 0 0;border-bottom:1px solid var(--gb)">
+          <h3>📦 المنتجات (<span id="prodCount">0</span>)</h3>
+          <input class="form-input" id="prodSearch" placeholder="بحث..." oninput="renderProducts()" style="max-width:200px;padding:9px 14px;font-size:13px">
+        </div>
+        <div class="ap-grid" id="productsAdminGrid" style="background:rgba(255,255,255,.02);border:1px solid var(--gb);border-top:none;border-radius:0 0 var(--r-lg) var(--r-lg);padding:16px"></div>
+      </div>
+
+      <!-- ─── CATEGORIES SECTION ─── -->
+      <div class="admin-section" id="sec-categories">
+        <div class="glass" style="padding:24px;margin-bottom:20px">
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:16px">➕ إضافة فئة</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>اسم الفئة</label>
+              <input class="form-input" id="catName" placeholder="إلكترونيات">
+            </div>
+            <div class="form-group">
+              <label>الأيقونة (إيموجي)</label>
+              <input class="form-input" id="catIcon" placeholder="📱" maxlength="4">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addCategory()" style="margin-top:14px">
+            <i class="fa-solid fa-plus"></i> إضافة
+          </button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>🗂️ الفئات</h3></div>
+          <table>
+            <thead><tr><th>الأيقونة</th><th>الاسم</th><th>المنتجات</th><th>حذف</th></tr></thead>
+            <tbody id="catsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── MESSAGES SECTION ─── -->
+      <div class="admin-section" id="sec-messages">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <h3 style="font-size:20px;font-weight:800">📨 رسائل العملاء</h3>
+          <button class="btn btn-ghost" onclick="markAllRead()" style="font-size:13px;padding:9px 16px">تحديد الكل كمقروء</button>
+        </div>
+        <div class="msg-list" id="msgList"><p style="color:var(--text3);text-align:center;padding:40px">لا توجد رسائل</p></div>
+      </div>
+
+      <!-- ─── CUSTOMERS SECTION ─── -->
+      <div class="admin-section" id="sec-customers">
+        <div class="table-wrap">
+          <div class="table-head"><h3>👥 العملاء المسجلون</h3></div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>المنطقة</th><th>تاريخ التسجيل</th><th>الطلبات</th></tr></thead>
+              <tbody id="customersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SETTINGS SECTION ─── -->
+      <div class="admin-section" id="sec-settings">
+        <div class="glass" style="padding:28px;max-width:600px">
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:20px">⚙️ إعدادات المتجر</h3>
+          <div class="settings-grid">
+            <div class="form-group">
+              <label>اسم المتجر</label>
+              <input class="form-input" id="setStoreName" placeholder="WK Store">
+            </div>
+            <div class="form-group">
+              <label>رقم واتساب الإشعارات</label>
+              <input class="form-input" id="setWhatsapp" placeholder="96895528077">
+            </div>
+            <div class="form-group">
+              <label>كلمة مرور الإدارة الجديدة</label>
+              <input class="form-input" type="password" id="setAdminPass" placeholder="اتركه فارغاً للإبقاء الحالي">
+            </div>
+          </div>
+
+          <!-- LOGO SECTION -->
+          <div style="border-top:1px solid var(--gb);margin-top:24px;padding-top:24px">
+            <h4 style="font-size:15px;font-weight:800;margin-bottom:16px">🖼️ شعار المتجر</h4>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              <div style="background:var(--bg2);border-radius:12px;padding:12px;border:1px solid var(--gb)">
+                <img src="../kw.customer/logo.jpg" alt="شعار المتجر" style="height:70px;width:auto;border-radius:8px;display:block">
+              </div>
+              <div style="flex:1">
+                <p style="font-size:13px;color:var(--text2);margin-bottom:12px">تحكم في ظهور الشعار في صفحتي تسجيل الدخول والمتجر</p>
+                <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
+                  <div class="toggle-wrap">
+                    <input type="checkbox" id="setShowLogo" style="display:none" onchange="applyLogoToggle(this.checked)">
+                    <div class="toggle-track" id="logoToggleTrack" onclick="toggleLogoSwitch()">
+                      <div class="toggle-thumb" id="logoToggleThumb"></div>
+                    </div>
+                  </div>
+                  <span id="logoToggleLabel" style="font-size:14px;font-weight:700">تفعيل عرض الشعار</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:24px">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ الإعدادات
+          </button>
+        </div>
+      </div>
+
+    </div><!-- end admin-content -->
+  </div><!-- end admin-main -->
+</div><!-- end admin-app -->
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
